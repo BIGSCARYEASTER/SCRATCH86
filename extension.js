@@ -10,7 +10,7 @@
     const V86_WASM = 'https://copy.sh/v86/build/v86.wasm';
     const BIOS = 'https://copy.sh/v86/bios/seabios.bin';
     const VGA_BIOS = 'https://copy.sh/v86/bios/vgabios.bin';
-    const FREEDOS = 'https://copy.sh/v86/images/freedos722.img';
+    const FREEDOS = 'https://i.copy.sh/v86/freedos722.img';
 
     let emulator = null;
     let windowElement = null;
@@ -147,55 +147,53 @@
 
             setStatus('Loading disk image...');
 
+            
             emulator = new window.V86({
-                wasm_path: V86_WASM,
-
+                wasm_path: 'https://copy.sh/v86/build/v86.wasm',
+            
                 memory_size: 64 * 1024 * 1024,
                 vga_memory_size: 8 * 1024 * 1024,
-
-                bios: { url: BIOS },
-                vga_bios: { url: VGA_BIOS },
-
+            
+                bios: {
+                    url: 'https://copy.sh/v86/bios/seabios.bin',
+                    async: true
+                },
+            
+                vga_bios: {
+                    url: 'https://copy.sh/v86/bios/vgabios.bin',
+                    async: true
+                },
+            
                 hda: {
                     url: url,
                     async: true
                 },
-
+            
                 screen: {
                     container: screenElement,
                     scaling: 1
                 },
-
-                autostart: true,
-                disable_keyboard: false,
-                disable_mouse: false,
-                disable_speaker: false
+            
+                autostart: true
             });
-
+            
             emulator.add_listener('emulator-ready', () => {
-                setStatus('Ready');
+                setStatus('Emulator ready!');
             });
-
-            emulator.add_listener('emulator-started', () => {
-                setStatus('Running');
-            });
-
-            emulator.add_listener('emulator-stopped', () => {
-                setStatus('Paused');
-            });
-
+            
             emulator.add_listener('download-progress', data => {
-                if (data.lengthComputable && data.total > 0) {
-                    const percent = Math.round(
-                        data.loaded / data.total * 100
+                if (data.lengthComputable) {
+                    setStatus(
+                        'Downloading: ' +
+                        Math.round(data.loaded / data.total * 100) + '%'
                     );
-                    setStatus('Downloading: ' + percent + '%');
                 }
             });
-
-            emulator.add_listener('download-error', () => {
-                setStatus('Download error');
+            
+            emulator.add_listener('download-error', error => {
+                setStatus('DOWNLOAD ERROR: ' + JSON.stringify(error));
             });
+
 
         } catch (error) {
             setStatus('Error: ' + error.message);
